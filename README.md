@@ -148,49 +148,51 @@ python scripts/run_synthetic_scaling.py --gpu 0 --seeds 42 43 44 45 46
 
 ## Benchmark Results
 
-### Table 6 — Architecture Benchmark on VSL-GH (All models use a 6-layer Transformer decoder)
+All models share a 6-layer Transformer decoder and are trained under identical hyperparameters (`AdamW`, `lr = 5e-5`, `batch_size = 16`, up to `150` epochs, `patience = 30`, `1,000` warmup steps) across five fixed random seeds (`42–46`). Validation (`S05`) is used strictly for early stopping, checkpoint selection, and choosing the efficiency-optimal reference encoder (`TCN`), while `S06` is held out exclusively for independent test evaluation.
 
-| Model | Params (M) | FPS | BLEU-4 ↑ | WER (%) ↓ | chrF ↑ | ROUGE-L ↑ |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Transformer (Vaswani et al., 2017) | 45.2 | 85 | 70.65 ± 2.05 | 28.84 ± 1.95 | 74.42 ± 0.99 | 79.38 ± 1.12 |
-| ST-GCN + Transformer (Yan et al., 2018) | 21.5 | 110 | 71.75 ± 0.98 | 27.91 ± 0.89 | 75.58 ± 1.35 | 80.81 ± 0.94 |
-| Mamba (Gu & Dao, 2023) | 18.4 | 135 | 79.41 ± 2.14 | 20.76 ± 1.68 | 81.60 ± 2.12 | 85.37 ± 1.40 |
-| Conformer (Gulati et al., 2020) | 38.6 | 95 | 81.92 ± 0.62 | 17.78 ± 0.68 | **83.99 ± 0.57** | 87.43 ± 0.42 |
-| **TCN (Bai et al., 2018)** | **12.3** | **150** | **82.60 ± 0.31** | **17.11 ± 0.65** | 83.95 ± 0.27 | **87.49 ± 0.44** |
+### Table 6 — Architecture Benchmark on VSL-GH (`Val S05` + Independent `Test S06`, 5 Seeds)
 
-### Table 7 — Ablation Studies on the TCN Encoder
+| Model | Params (M) | FPS | Val (`S05`) BLEU-4 ↑ | Test (`S06`) BLEU-4 ↑ | Test WER (%) ↓ | Test chrF ↑ | Test ROUGE-L ↑ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| ST-GCN + Transformer (Yan et al., 2018) | 21.5 | 110 | 77.25 ± 1.20 | 78.17 ± 1.93 | 21.14 ± 2.09 | 80.14 ± 1.57 | 84.72 ± 1.38 |
+| Transformer (Vaswani et al., 2017) | 45.2 | 85 | 83.54 ± 1.72 | 81.09 ± 1.60 | 19.06 ± 1.76 | 83.10 ± 1.79 | 86.23 ± 1.33 |
+| **TCN (Bai et al., 2018 — Reference)** | **12.3** | **150** | 82.48 ± 1.01 | 84.23 ± 1.65 | 15.71 ± 1.58 | 86.00 ± 1.60 | 88.74 ± 1.22 |
+| Mamba (Gu & Dao, 2023) | 18.4 | 135 | 84.58 ± 0.84 | 84.57 ± 1.74 | **14.88 ± 1.38** | **86.34 ± 1.80** | **89.08 ± 1.28** |
+| **Conformer (Gulati et al., 2020)** | 38.6 | 95 | **85.63 ± 0.90** | **84.96 ± 2.04** | 15.17 ± 1.82 | 86.21 ± 1.85 | 88.64 ± 1.37 |
+
+### Table 7 — Ablation Studies on the TCN Reference Encoder (5 Seeds)
 
 | Configuration | BLEU-4 ↑ | WER (%) ↓ | chrF ↑ | ROUGE-L ↑ |
 | :--- | :---: | :---: | :---: | :---: |
 | **(a) Gloss Supervision** (`ctc` / `fce` weights) | | | | |
-| CTC Only (`0.5 / 0.0`) | 67.85 ± 2.03 | 29.53 ± 3.25 | 71.66 ± 2.61 | 77.43 ± 1.70 |
-| Gloss-Free (`0.0 / 0.0`) | 79.24 ± 0.96 | 21.11 ± 1.42 | 81.41 ± 0.91 | 84.92 ± 1.17 |
-| CTC + Supervised (`0.3 / 0.3`) | 78.92 ± 2.44 | 20.04 ± 2.69 | 80.64 ± 2.28 | 84.86 ± 1.86 |
-| **Supervised Frame CE (`0.0 / 0.3`)** | **82.60 ± 0.31** | **17.11 ± 0.65** | **83.95 ± 0.27** | **87.49 ± 0.44** |
+| CTC Only (`0.5 / 0.0`) | 62.80 ± 3.93 | 35.70 ± 4.09 | 65.83 ± 3.47 | 73.06 ± 3.01 |
+| CTC + Supervised (`0.3 / 0.3`) | 81.77 ± 2.83 | 18.09 ± 2.75 | 83.48 ± 2.03 | 86.68 ± 1.84 |
+| Gloss-Free (`0.0 / 0.0`) | 81.99 ± 1.68 | 18.00 ± 1.85 | 83.62 ± 1.44 | 86.63 ± 1.19 |
+| **Supervised Frame CE (`0.0 / 0.3`)** | **84.23 ± 1.65** | **15.71 ± 1.58** | **86.00 ± 1.60** | **88.74 ± 1.22** |
 | **(b) Input Features & Fusion** | | | | |
-| w/o Face — Pose & Hands only | 76.69 ± 1.19 | 23.60 ± 1.30 | 78.59 ± 0.86 | 82.52 ± 0.80 |
-| w/o Velocity | 81.42 ± 0.47 | 18.50 ± 0.55 | 82.95 ± 0.45 | 86.71 ± 0.35 |
-| Multi-view Front + Side | 81.32 ± 1.73 | 18.08 ± 1.57 | 82.95 ± 1.01 | 86.80 ± 1.04 |
-| **Baseline: Front + Face + Vel.** | **82.60 ± 0.31** | **17.11 ± 0.65** | **83.95 ± 0.27** | **87.49 ± 0.44** |
+| w/o Face — Pose & Hands only | 81.26 ± 0.77 | 18.72 ± 1.02 | 83.27 ± 0.79 | 86.52 ± 0.76 |
+| Multi-view Front + Side | 83.33 ± 1.86 | 16.10 ± 1.87 | 85.44 ± 1.66 | 88.52 ± 1.20 |
+| w/o Velocity | 83.73 ± 0.78 | 16.06 ± 1.08 | 85.27 ± 0.83 | 88.13 ± 0.70 |
+| **Baseline: Front + Face + Vel.** | **84.23 ± 1.65** | **15.71 ± 1.58** | **86.00 ± 1.60** | **88.74 ± 1.22** |
 
-### Table 8 — LOSO Cross-Validation (TCN Supervised, 300 Sentences)
+### Table 8 — LOSO Cross-Validation (TCN Supervised, 300 Sentences, 5 Seeds per Fold)
 
 | Signer | BLEU-4 ↑ | WER (%) ↓ | chrF ↑ | ROUGE-L ↑ |
 | :--- | :---: | :---: | :---: | :---: |
-| S01 | 80.34 ± 2.93 | 19.07 ± 2.28 | 81.76 ± 2.63 | 85.82 ± 1.80 |
-| S02 | 80.01 ± 1.70 | 19.40 ± 1.48 | 81.74 ± 1.74 | 85.70 ± 1.24 |
-| S03 | 81.12 ± 1.53 | 19.10 ± 1.36 | 82.43 ± 1.66 | 86.38 ± 0.95 |
-| S04 | 79.14 ± 2.66 | 20.49 ± 2.17 | 81.15 ± 2.19 | 85.47 ± 1.29 |
-| S05 | 80.92 ± 2.62 | 18.54 ± 1.93 | 82.51 ± 2.12 | 86.34 ± 1.60 |
-| S06 | 82.83 ± 1.30 | 17.02 ± 1.03 | 84.13 ± 1.27 | 87.66 ± 0.83 |
-| **Avg.** | **80.73 ± 1.96** | **18.94 ± 1.71** | **82.29 ± 1.94** | **86.23 ± 1.29** |
+| S01 | 87.61 ± 0.81 | 11.99 ± 0.70 | 88.63 ± 0.82 | 90.98 ± 0.59 |
+| S02 | 90.21 ± 0.94 | 9.11 ± 0.74 | 91.03 ± 0.92 | 93.02 ± 0.64 |
+| S03 (Left-handed) | 80.66 ± 0.64 | 19.05 ± 0.87 | 82.42 ± 0.60 | 86.24 ± 0.68 |
+| S04 | 72.71 ± 1.50 | 26.93 ± 1.41 | 74.67 ± 1.44 | 79.85 ± 1.11 |
+| S05 | 82.70 ± 1.45 | 16.98 ± 1.51 | 83.98 ± 1.43 | 87.19 ± 0.96 |
+| S06 | 86.54 ± 0.82 | 13.82 ± 1.02 | 87.59 ± 0.74 | 89.54 ± 0.91 |
+| **Avg. (6 folds)** | **83.41 ± 5.72** | **16.31 ± 5.74** | **84.72 ± 5.33** | **87.80 ± 4.21** |
 
-### Table 10 — Downstream Validation under Synthetic Data Scaling (S06 Test Split, 5 Runs)
+### Table 10 — Downstream Validation under Synthetic Data Scaling (S06 Test Split, 5 Seeds, Beam = 4)
 
 | Training Strategy | BLEU-4 ↑ | WER (%) ↓ | chrF ↑ | ROUGE-L ↑ |
 | :--- | :---: | :---: | :---: | :---: |
-| Baseline (Original VSL-GH) | 82.60 ± 0.31 | 17.11 ± 0.65 | 83.95 ± 0.27 | 87.49 ± 0.44 |
-| **Synthetic 5× Scaling + Fine-tuning** | **84.75 ± 1.46** | **15.84 ± 1.61** | **85.12 ± 1.35** | **88.75 ± 1.12** |
+| Baseline (Original VSL-GH) | 84.23 ± 1.65 | 15.71 ± 1.58 | 86.00 ± 1.60 | **88.74 ± 1.22** |
+| **Synthetic 5× Scaling + Fine-tuning** | **84.98 ± 1.90** | **15.19 ± 1.88** | **86.32 ± 1.69** | 88.61 ± 1.50 |
 
 ---
 
