@@ -78,8 +78,14 @@ class STGCN_Frontend(nn.Module):
         Returns: (B, T, d_model)
         """
         B, T, _ = x.shape
-        # Reshape and permute to (B, C, T, V)
-        x = x.view(B, T, self.num_nodes, self.coords).permute(0, 3, 1, 2).contiguous()
+        # Pair each node's 3D coords with its 3D temporal difference: [pos (411), vel (411)] -> (B, 6, T, 137)
+        if self.coords == 6:
+            half = self.num_nodes * 3
+            pos = x[:, :, :half].view(B, T, self.num_nodes, 3)
+            vel = x[:, :, half:].view(B, T, self.num_nodes, 3)
+            x = torch.cat([pos, vel], dim=-1).permute(0, 3, 1, 2).contiguous()
+        else:
+            x = x.view(B, T, self.num_nodes, self.coords).permute(0, 3, 1, 2).contiguous()
         
         # Pass through ST-GCN blocks
         x = self.block1(x)

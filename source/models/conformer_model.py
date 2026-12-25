@@ -132,3 +132,93 @@ class ConformerSLTModel(nn.Module):
             if finished.all():
                 break
         return ys[:, 1:]
+
+    @torch.no_grad()
+    def beam_search_decode(
+        self,
+        src,
+        src_mask,
+        bos_idx: int,
+        eos_idx: int,
+        beam_size: int = 4,
+        max_len: int = 50,
+        length_penalty: float = 0.6,
+    ):
+        """Standard beam search decoding with Wu et al. length penalty."""
+        device = src.device
+        src_emb = self.input_proj(src)
+        B, T, _ = src_emb.shape
+        if src_mask is not None:
+            lengths = (~src_mask).sum(dim=1).to(device).int()
+        else:
+            lengths = torch.full((B,), T, dtype=torch.int32, device=device)
+        memory, _ = self.encoder(src_emb, lengths)
+
+        results = []
+        for b in range(B):
+            mem_b = memory[b : b + 1]
+            src_mask_b = src_mask[b : b + 1] if src_mask is not None else None
+            beams = [(0.0, [bos_idx])]
+            completed = []
+
+            for _ in range(max_len):
+                if not beams:
+                    break
+                tgt_batch = torch.tensor([seq for _, seq in beams], dtype=torch.long, device=device)
+                num_beams = len(beams)
+                mem_exp = mem_b.expand(num_beams, -1, -1)
+                mask_exp = src_mask_b.expand(num_beams, -1) if src_mask_b is not None else None
+
+                tgt_emb = self.pos_encoder(self.tgt_emb(tgt_batch))
+                tgt_causal_mask = self.generate_square_subsequent_mask(tgt_batch.size(1)).to(device)
+                outs = self.decoder(
+                    tgt_emb,
+                    mem_exp,
+                    tgt_mask=tgt_causal_mask,
+                    memory_mask=None,
+                    tgt_key_padding_mask=None,
+                    memory_key_padding_mask=mask_exp,
+                )
+                logits = self.output_proj(outs[:, -1])
+                log_probs = torch.nn.functional.log_softmax(logits, dim=-1)
+
+                V = log_probs.size(-1)
+                top_k = min(beam_size, V)
+                candidates = []
+                for i, (score, seq) in enumerate(beams):
+                    topk_lp, topk_ids = log_probs[i].topk(top_k)
+                    for lp, tok in zip(topk_lp.tolist(), topk_ids.tolist()):
+                        candidates.append((score + lp, seq + [tok]))
+
+                candidates.sort(key=lambda x: x[0], reverse=True)
+                next_beams = []
+                for cand_score, cand_seq in candidates[:beam_size]:
+                    if cand_seq[-1] == eos_idx:
+                        lp_factor = ((5.0 + len(cand_seq)) / 6.0) ** length_penalty
+                        completed.append((cand_score / lp_factor, cand_seq))
+                    else:
+                        next_beams.append((cand_score, cand_seq))
+
+                beams = next_beams
+                if not beams:
+                    break
+
+            for score, seq in beams:
+                lp_factor = ((5.0 + len(seq)) / 6.0) ** length_penalty
+                completed.append((score / lp_factor, seq))
+
+            completed.sort(key=lambda x: x[0], reverse=True)
+            best_seq = completed[0][1]
+            if best_seq and best_seq[0] == bos_idx:
+                best_seq = best_seq[1:]
+            if best_seq and best_seq[-1] == eos_idx:
+                best_seq = best_seq[:-1]
+            results.append(best_seq)
+
+        max_out_len = max((len(s) for s in results), default=1)
+        output = torch.zeros(B, max_out_len, dtype=torch.long, device=device)
+        for i, seq in enumerate(results):
+            if seq:
+                t = torch.tensor(seq[:max_out_len], dtype=torch.long, device=device)
+                output[i, : len(t)] = t
+        return output

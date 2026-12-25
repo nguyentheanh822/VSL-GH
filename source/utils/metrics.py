@@ -95,15 +95,52 @@ def chrf_score(hypotheses: list, references: list) -> float:
     chrf = sacrebleu.corpus_chrf(hyp_strs, ref_strs)
     return chrf.score
 
+_PUNCT_TOKENS = {".", ",", "?", "!", ";", ":", "-", "–", "—", "(", ")", '"', "'"}
+
+
+def _lcs_length(a: list, b: list) -> int:
+    """Compute Longest Common Subsequence length between two token sequences."""
+    m, n = len(a), len(b)
+    if m == 0 or n == 0:
+        return 0
+    dp = [0] * (n + 1)
+    for x in a:
+        prev = 0
+        for j, y in enumerate(b, 1):
+            tmp = dp[j]
+            if x == y:
+                dp[j] = prev + 1
+            elif dp[j - 1] > dp[j]:
+                dp[j] = dp[j - 1]
+            prev = tmp
+    return dp[n]
+
+
 def rouge_l_score(hypotheses: list, references: list) -> float:
-    from rouge_score import rouge_scorer
-    scorer = rouge_scorer.RougeScorer(['rougeL'], use_stemmer=False)
+    """
+    Sentence-level mean ROUGE-L F1 over lowercase Unicode Vietnamese word tokens
+    (preserving diacritics and excluding standalone punctuation tokens).
+    Avoids rouge_score's default [a-z0-9] regex tokenizer which strips Vietnamese diacritics.
+    """
     scores = []
     for h, r in zip(hypotheses, references):
-        h_str = " ".join(h)
-        r_str = " ".join(r)
-        scores.append(scorer.score(r_str, h_str)['rougeL'].fmeasure)
-    if not scores: return 0.0
+        h_toks = [t.lower() for t in h if t not in _PUNCT_TOKENS]
+        r_toks = [t.lower() for t in r if t not in _PUNCT_TOKENS]
+        if not h_toks and not r_toks:
+            scores.append(1.0)
+            continue
+        if not h_toks or not r_toks:
+            scores.append(0.0)
+            continue
+        lcs = _lcs_length(h_toks, r_toks)
+        if lcs == 0:
+            scores.append(0.0)
+        else:
+            prec = lcs / len(h_toks)
+            rec = lcs / len(r_toks)
+            scores.append(2.0 * prec * rec / (prec + rec))
+    if not scores:
+        return 0.0
     return (sum(scores) / len(scores)) * 100.0
 
 def bert_score_metric(hypotheses: list, references: list) -> float:

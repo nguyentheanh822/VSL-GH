@@ -82,14 +82,14 @@ def summarize(out_root: Path, names: list[str], seeds: list[int]):
         summary[name] = {
             "n": n,
             **{f"{k}_mean": float(np.mean(v)) for k, v in metrics.items()},
-            **{f"{k}_std": float(np.std(v)) for k, v in metrics.items()},
+            **{f"{k}_std": float(np.std(v, ddof=1) if len(v) > 1 else 0.0) for k, v in metrics.items()},
         }
         lines.append(
             f"{name:<16} | {n:2d} | "
-            f"{np.mean(metrics['bleu4']):6.2f}±{np.std(metrics['bleu4']):5.2f} | "
-            f"{np.mean(metrics['wer']):6.2f}±{np.std(metrics['wer']):5.2f} | "
-            f"{np.mean(metrics['chrf']):6.2f}±{np.std(metrics['chrf']):5.2f} | "
-            f"{np.mean(metrics['rouge_l']):6.2f}±{np.std(metrics['rouge_l']):5.2f}"
+            f"{np.mean(metrics['bleu4']):6.2f}±{(np.std(metrics['bleu4'], ddof=1) if n > 1 else 0.0):5.2f} | "
+            f"{np.mean(metrics['wer']):6.2f}±{(np.std(metrics['wer'], ddof=1) if n > 1 else 0.0):5.2f} | "
+            f"{np.mean(metrics['chrf']):6.2f}±{(np.std(metrics['chrf'], ddof=1) if n > 1 else 0.0):5.2f} | "
+            f"{np.mean(metrics['rouge_l']):6.2f}±{(np.std(metrics['rouge_l'], ddof=1) if n > 1 else 0.0):5.2f}"
         )
     text = "\n".join(lines) + "\n"
     (out_root / "summary.txt").write_text(text, encoding="utf-8")
@@ -148,6 +148,7 @@ def main():
                 "--seed", str(seed),
                 "--base_dir", str(ROOT),
                 "--save_dir", str(run_dir.relative_to(ROOT)),
+                "--fix_gloss_align",
             ]
             print(f"[{idx}/{len(jobs)}] [train] {name}_seed{seed} (GPU {args.gpu})", flush=True)
             with open(run_dir / "train.log", "w", encoding="utf-8") as lf:

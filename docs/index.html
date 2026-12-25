@@ -41,7 +41,7 @@
         <h1>VSL-GH: A Sentence-Level Vietnamese Sign Language Dataset for General Health Examination</h1>
         <p class="hero-subtitle">
           Bộ dữ liệu ngôn ngữ ký hiệu Việt Nam liên tục cấp độ câu đầu tiên dành cho lĩnh vực
-          <strong>khám sức khỏe tổng quát</strong> (theo Thông tư 32/2023/TT-BYT), xây dựng cùng
+          <strong>khám sức khỏe tổng quát</strong> (theo Thông tư 32/2023/TT-BYT, sửa đổi một phần theo Thông tư 25/2026/TT-BYT), xây dựng cùng
           <strong>Trung tâm Nghiên cứu Giáo dục Người Khiếm thính (CED)</strong> và đội ngũ bác sĩ
           <strong>Bệnh viện Đa khoa Tân Hưng</strong>.
         </p>
@@ -62,22 +62,22 @@
           <div class="kpi-card">
             <div class="kpi-value">300</div>
             <div class="kpi-label">Câu giao tiếp Y tế</div>
-            <div class="kpi-sub">5 giai đoạn khám • 440 từ / 372 gloss duy nhất</div>
+            <div class="kpi-sub">5 giai đoạn khám • 433 âm tiết / 369 gloss duy nhất</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-value">6</div>
             <div class="kpi-label">Người Điếc ký hiệu (S01–S06)</div>
-            <div class="kpi-sub">Chia tập độc lập người ký hiệu (0% chồng lấp)</div>
+            <div class="kpi-sub">6 người trưởng thành (≥18 tuổi) • 0% chồng lấp người ký</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-value">137</div>
-            <div class="kpi-label">Điểm mốc 3D / Frame</div>
-            <div class="kpi-sub">25 Pose + 70 Face + 42 Hands → 822 chiều (+Vận tốc)</div>
+            <div class="kpi-label">Điểm mốc 2.5D / Frame</div>
+            <div class="kpi-sub">25 Pose + 70 Face + 42 Hands → 822 chiều (+Δt)</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-value">84.96</div>
-            <div class="kpi-label">Best Test BLEU-4 (Conformer)</div>
-            <div class="kpi-sub">TCN: 84.23 (12.3M, 150 FPS) • 84.98 với Scaling 5×</div>
+            <div class="kpi-value">91.11</div>
+            <div class="kpi-label">Reference Test BLEU-4 (TCN, greedy)</div>
+            <div class="kpi-sub">CTC+FCE: 93.12 • Early Multi-view: 92.30 • 6-Fold: 88.43</div>
           </div>
         </div>
       </div>
@@ -90,7 +90,7 @@
           <div>
             <h2>Khám phá Mẫu Dữ liệu Đa phương thức (Multimodal Sample Explorer)</h2>
             <p>
-              Trình diễn đồng bộ <strong>Video góc thẳng + Video góc nghiêng + Khung xương 137 điểm 3D trực tiếp + Dòng thời gian Gloss (ELAN)</strong>
+              Trình diễn đồng bộ <strong>Video góc thẳng + Video góc nghiêng + Khung xương 137 điểm 2.5D trực tiếp + Dòng thời gian Gloss (ELAN)</strong>
               trên 12 mẫu tiêu biểu phủ đủ 5 giai đoạn khám, cả 6 người ký hiệu (bao gồm S03 thuận tay trái, S05 Val, S06 Test) và các câu có biểu cảm phi thủ công (NMM).
             </p>
           </div>
@@ -168,7 +168,7 @@
 
               <div class="media-box">
                 <div class="media-label">
-                  <span>Keypoints 3D MediaPipe (137 điểm)</span>
+                  <span>Keypoints 2.5D MediaPipe (137 điểm)</span>
                   <div class="skel-view-toggle">
                     <button type="button" class="mini-btn active" id="btn-skel-front">Góc thẳng</button>
                     <button type="button" class="mini-btn" id="btn-skel-side">Góc nghiêng</button>
@@ -256,36 +256,37 @@
           <div class="pipe-step">
             <div class="pipe-num">01</div>
             <h4>Biên soạn 300 câu Y khoa</h4>
-            <p>Bám sát Thông tư 32/2023/TT-BYT qua 5 giai đoạn khám; sinh ứng viên bằng LLM, rà soát và thẩm định y khoa bởi bác sĩ <strong>BV Đa khoa Tân Hưng</strong>.</p>
+            <p>Bám sát Thông tư 32/2023/TT-BYT (sửa đổi bởi Thông tư 25/2026/TT-BYT) qua 5 giai đoạn khám; sinh ứng viên bằng LLM và thẩm định y khoa bởi 2 bác sĩ Chuyên khoa I (Khoa Ngoại) <strong>BV Đa khoa Tân Hưng</strong>.</p>
           </div>
           <div class="pipe-step">
             <div class="pipe-num">02</div>
             <h4>Chuyển ngữ Gloss (CED)</h4>
-            <p>Hai thông dịch viên <strong>CED</strong> độc lập chuyển ngữ sang cấu trúc NNKH TP.HCM (đảo trật tự, ghép từ, lược hư từ, ghi chú NMM trên 82 câu).</p>
+            <p>Hai thông dịch viên <strong>CED</strong> chuyển ngữ sang cấu trúc NNKH TP.HCM (đảo trật tự, ghép từ, lược hư từ, ghi chú NMM trên 82 câu), cùng 6 người Điếc xác nhận trước khi quay.</p>
           </div>
           <div class="pipe-step">
             <div class="pipe-num">03</div>
             <h4>Ghi hình Studio Đa góc</h4>
-            <p>6 người Điếc (S01–S06) trong phòng phông xanh với 2 máy <strong>DJI Osmo Pocket 3</strong> (góc thẳng + góc nghiêng), 1080×1080, 30 fps. 700/9,100 clip lỗi được loại & quay lại.</p>
+            <p>6 người Điếc trưởng thành (S01–S06, sinh năm 1992–2007) trong phòng phông xanh với 2 máy <strong>DJI Osmo Pocket 3</strong> (góc thẳng + góc nghiêng 90°), 1080×1080 (1:1), 30 fps. 700/9,100 clip (350 lượt) bị loại &amp; quay lại.</p>
           </div>
           <div class="pipe-step">
             <div class="pipe-num">04</div>
-            <h4>Gán nhãn ELAN (~112.5 giờ)</h4>
-            <p>300 file chuẩn S01 (15 giờ cùng CED, ~3 phút/clip) + 3,900 clip còn lại (~97.5 giờ, ~1.5 phút/clip) gán biên thời gian chính xác từng mili-giây trên 2 tầng Gloss &amp; Text, đồng bộ sang góc nghiêng.</p>
+            <h4>Gán nhãn ELAN (~105 giờ)</h4>
+            <p>Gán nhãn mẫu 300 clip S01 đầu tiên cùng 2 phiên dịch viên <strong>CED</strong>, hoàn thiện 4,200 clip góc thẳng (~1,5 phút/clip ≈ 105 giờ) rồi chuyển mốc thời gian sang góc nghiêng khớp độ dài; phiên dịch viên CED rà soát toàn bộ (sửa &lt;10 clip).</p>
           </div>
           <div class="pipe-step">
             <div class="pipe-num">05</div>
-            <h4>Keypoints 3D & Vận tốc</h4>
-            <p>MediaPipe Holistic 137 điểm (411 chiều) chuẩn hóa theo trung điểm & độ rộng vai, ghép đạo hàm bậc 1 (vận tốc Δt = kp_t − kp_{t−1}) → vector <strong>822 chiều/frame</strong>.</p>
+            <h4>Keypoints 2.5D &amp; Sai phân thời gian</h4>
+            <p>MediaPipe Holistic 137 điểm 2.5D (411 chiều) chuẩn hóa theo độ rộng vai (góc thẳng) hoặc chiều cao thân trên (góc nghiêng 90°), ghép sai phân bậc 1 (Δt = kp_t − kp_{t−1}) → vector <strong>822 chiều/frame</strong> (798 chiều với 133 khớp thân trên).</p>
           </div>
         </div>
 
         <!-- Split Visual -->
         <div class="split-panel">
-          <h3>Giao thức Chia tập Độc lập Người ký hiệu (Signer-Independent Split — 0% chồng lấp)</h3>
+          <h3>Ba Giao thức Đánh giá Độc lập Người ký hiệu (0% chồng lấp)</h3>
           <p class="split-desc">
-            Cả 300 câu đều xuất hiện ở mọi phân tập nhằm đánh giá chính xác khả năng <strong>tổng quát hóa sang người ký hiệu mới (Cross-Signer Generalization)</strong>.
-            Ngoài chia tập cố định bên dưới, nghiên cứu còn thực hiện <strong>6-Fold LOSO</strong> (lần lượt giữ từng người S01–S06 làm tập Test).
+            (1) <strong>Fixed Signer-Independent Split</strong> (S01–S04 Train / S05 Val / S06 Test trên 300 câu chung để đo tổng quát hóa sang người ký mới);
+            (2) <strong>Six-Fold Signer-Held-Out Evaluation</strong> (luân phiên đủ 6 người ký vào vai Test với 4 Train / 1 Val / 1 Test tách biệt); và
+            (3) <strong>Strict Unseen-Sentence, Unseen-Signer Split</strong> (220 câu Train / 30 câu Val / 50 câu Test hoàn toàn chưa thấy, 0% OOV gloss trên S06) nhằm tách biệt tổng quát hóa tập câu đóng với khả năng dịch tổ hợp câu mới.
           </p>
           <div class="split-bar">
             <div class="split-seg seg-train">
@@ -325,11 +326,11 @@
 
         <div class="charts-grid">
           <div class="chart-card">
-            <h3>Phân bố 300 câu theo 5 Giai đoạn Khám (Table 4)</h3>
+            <h3>Phân bố 300 câu theo 5 Giai đoạn Khám (Table 5)</h3>
             <div id="chart-phases" class="svg-chart-host"></div>
           </div>
           <div class="chart-card">
-            <h3>Phân bố Loại câu & Biểu cảm phi thủ công NMM</h3>
+            <h3>Phân bố Loại câu &amp; Biểu cảm phi thủ công NMM</h3>
             <div id="chart-types-nmm" class="svg-chart-host"></div>
           </div>
         </div>
@@ -344,6 +345,7 @@
                     <th>Bộ dữ liệu</th>
                     <th>Cấp độ</th>
                     <th>Lĩnh vực</th>
+                    <th>Lớp / Câu</th>
                     <th>Số Video</th>
                     <th>Đa góc</th>
                     <th>Gloss</th>
@@ -354,9 +356,10 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td>VSL Alphabet (Vu et al., 2025)</td>
+                    <td>VSL Alphabet (Tran et al., 2025)</td>
                     <td>Chữ cái</td>
                     <td>Chung</td>
+                    <td>25</td>
                     <td>875</td>
                     <td class="no">×</td>
                     <td class="no">×</td>
@@ -368,40 +371,44 @@
                     <td>ViSL One-shot (Dang &amp; Bessmertny, 2024)</td>
                     <td>Từ đơn</td>
                     <td>Chung</td>
-                    <td>436,400</td>
-                    <td class="no">×</td>
-                    <td class="no">×</td>
+                    <td>4,364</td>
+                    <td>4,364†</td>
                     <td class="no">×</td>
                     <td class="yes">✓</td>
-                    <td>Không rõ</td>
+                    <td class="no">×</td>
+                    <td class="yes">✓</td>
+                    <td>Hỗn hợp (N/C/S)</td>
                   </tr>
                   <tr>
                     <td>Multi-VSL (Dinh et al., 2025)</td>
                     <td>Từ đơn</td>
                     <td>Chung</td>
+                    <td>1,000</td>
                     <td>84,764</td>
                     <td class="yes">✓</td>
                     <td class="yes">✓</td>
                     <td class="no">×</td>
-                    <td class="yes">✓</td>
+                    <td class="no">×</td>
                     <td>Không rõ</td>
                   </tr>
                   <tr>
-                    <td>VSL400 (Nguyen Quoc &amp; Šindelář, 2026)</td>
+                    <td>VSL400 (T.Q. Nguyen et al., 2026)</td>
                     <td>Từ đơn</td>
                     <td>Chung</td>
+                    <td>400</td>
                     <td>74,259</td>
                     <td class="yes">✓</td>
                     <td class="yes">✓</td>
                     <td class="no">×</td>
-                    <td class="no">—</td>
+                    <td class="no">×</td>
                     <td>Không rõ</td>
                   </tr>
                   <tr>
-                    <td>VSL-HV8 (Nguyen et al., 2026)</td>
-                    <td>Câu liên tục</td>
+                    <td>VSL-HV8 (H.P.N. Nguyen et al., 2026)‡</td>
+                    <td>Câu</td>
                     <td>Chung</td>
-                    <td>4,160</td>
+                    <td>2,062‡</td>
+                    <td>4,160‡</td>
                     <td class="no">—</td>
                     <td class="yes">✓</td>
                     <td class="no">×</td>
@@ -409,20 +416,22 @@
                     <td>Không rõ</td>
                   </tr>
                   <tr>
-                    <td>ViSL-News (Hugging Face, 2026)</td>
-                    <td>Câu liên tục</td>
+                    <td>ViSL-News Dataset (2026)*</td>
+                    <td>Câu</td>
                     <td>Tin tức</td>
                     <td>26,395</td>
+                    <td>26,395*</td>
                     <td class="no">×</td>
                     <td class="no">×</td>
                     <td class="yes">✓</td>
-                    <td class="no">—</td>
+                    <td class="no">×</td>
                     <td>Không rõ</td>
                   </tr>
                   <tr class="row-highlight">
                     <td><strong>VSL-GH (Ours)</strong></td>
-                    <td><strong>Câu liên tục</strong></td>
+                    <td><strong>Câu</strong></td>
                     <td><strong>Y tế</strong></td>
+                    <td><strong>300</strong></td>
                     <td><strong>8,400</strong></td>
                     <td class="yes"><strong>✓</strong></td>
                     <td class="yes"><strong>✓</strong></td>
@@ -433,10 +442,15 @@
                 </tbody>
               </table>
             </div>
+            <p class="split-desc">
+              †ViSL One-shot gồm 4,364 video gốc (tăng cường thành 436,400 mẫu keypoint tổng hợp).
+              ‡VSL-HV8 gồm 4,160 video câu liên tục từ 8 người ký, cắt thành 15,792 clip gloss phủ 2,062 gloss duy nhất, chưa có bản dịch tiếng Việt; đa góc và keypoint (—) chưa nêu trong abstract/tóm tắt công khai.
+              *ViSL-News (Hugging Face <code>kha2612/ViSL-News</code>, không có paper đi kèm) phát hành metadata CSV cho 26,395 đoạn bản tin, không lưu trữ video hay keypoint.
+            </p>
           </div>
 
           <div class="table-card">
-            <h3>Thống kê Chi tiết VSL-GH (Table 5)</h3>
+            <h3>Thống kê Chi tiết VSL-GH (Table 4)</h3>
             <div class="table-scroll">
               <table>
                 <thead>
@@ -451,12 +465,12 @@
                 <tbody>
                   <tr><td>Tổng số video</td><td>7,200</td><td>600</td><td>600</td><td><strong>8,400</strong></td></tr>
                   <tr><td>Góc thẳng / Góc nghiêng</td><td>3,600 / 3,600</td><td>300 / 300</td><td>300 / 300</td><td><strong>4,200 / 4,200</strong></td></tr>
-                  <tr><td>Trung bình số frame / video</td><td colspan="3">Độ phân giải 1080×1080, 30 fps</td><td><strong>107.9 (55–151)</strong></td></tr>
+                  <tr><td>Trung bình số frame / clip (F / All)</td><td colspan="3">Độ phân giải 1080×1080, 30 fps (4.23h / 8.46h)</td><td><strong>108.8 / 108.8 (P5–P95: 68–158)</strong></td></tr>
                   <tr><td>Số câu giao tiếp</td><td>300</td><td>300</td><td>300</td><td><strong>300 (300 câu riêng biệt)</strong></td></tr>
-                  <tr><td>Word tokens / duy nhất</td><td colspan="3">Trung bình 6.2 từ/câu (3–13)</td><td><strong>1,861 / 440</strong></td></tr>
-                  <tr><td>Gloss tokens / duy nhất</td><td colspan="3">Trung bình 3.97 gloss/câu (2–8)</td><td><strong>1,190 / 372</strong></td></tr>
-                  <tr><td>Số người ký hiệu</td><td>4</td><td>1</td><td>1</td><td><strong>6 (5 nam, 1 nữ)</strong></td></tr>
-                  <tr><td>3D Keypoints (137 tổng)</td><td colspan="3">MediaPipe Holistic (chuẩn hóa theo vai)</td><td><strong>25 Pose / 70 Face / 42 Hands</strong></td></tr>
+                  <tr><td>Âm tiết tiếng Việt / duy nhất (ELAN)</td><td colspan="3">Trung bình 6.18 âm tiết/câu (3–13)</td><td><strong>1,854 / 433</strong></td></tr>
+                  <tr><td>Lượt gloss ELAN / duy nhất (4,200 clip)</td><td colspan="3">Trung bình 3.99 gloss/clip (2–8)</td><td><strong>16,750 / 369</strong></td></tr>
+                  <tr><td>Số người ký hiệu</td><td>4</td><td>1</td><td>1</td><td><strong>6 (5 nam, 1 nữ; ≥18 tuổi)</strong></td></tr>
+                  <tr><td>Keypoints 2.5D (137 điểm tổng)</td><td colspan="3">MediaPipe Holistic (chuẩn hóa vai / thân trên)</td><td><strong>25 Pose / 70 Face / 42 Hands</strong></td></tr>
                 </tbody>
               </table>
             </div>
@@ -529,21 +543,22 @@
       </div>
     </section>
 
-    <!-- 6. BENCHMARK RESULTS (TABLES 6, 7, 8, 10) -->
+    <!-- 6. BENCHMARK RESULTS (TABLES 6, 7, 8, 9, 10) -->
     <section id="benchmarks" class="section section-alt">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>Tóm tắt Kết quả Thực nghiệm (Tables 6, 7, 8 &amp; 10)</h2>
-            <p>Tất cả mô hình dùng chung Transformer Decoder 6 lớp, đánh giá trung bình ± độ lệch chuẩn trên 5 seed ngẫu nhiên.</p>
+            <h2>Tóm tắt Kết quả Thực nghiệm (Tables 6, 7, 8, 9 &amp; 10)</h2>
+            <p>Đánh giá trung bình ± độ lệch chuẩn mẫu (ddof=1) trên 5 seed cố định (42–46), giải mã greedy (beam=1); bao gồm dịch SLT, phân loại 300 lớp, nhận dạng CSLR (Sign → Gloss WER), triệt tiêu đa góc 133 khớp, 6-Fold và Unseen-Sentence (220/30/50) kèm Two-Stage ViT5.</p>
           </div>
         </div>
 
         <div class="tab-bar" role="tablist" aria-label="Chọn bảng kết quả">
-          <button type="button" class="tab-btn active" data-tab="t6" role="tab" aria-selected="true">Bảng 6: So sánh Kiến trúc</button>
-          <button type="button" class="tab-btn" data-tab="t7" role="tab" aria-selected="false">Bảng 7: Nghiên cứu Triệt tiêu (Ablation)</button>
-          <button type="button" class="tab-btn" data-tab="t8" role="tab" aria-selected="false">Bảng 8: Kiểm chứng chéo LOSO (6-Fold)</button>
-          <button type="button" class="tab-btn" data-tab="t10" role="tab" aria-selected="false">Bảng 10: Mở rộng Dữ liệu 5×</button>
+          <button type="button" class="tab-btn active" data-tab="t6" role="tab" aria-selected="true">Bảng 6: Kiến trúc SLT &amp; 300-Class</button>
+          <button type="button" class="tab-btn" data-tab="t7" role="tab" aria-selected="false">Bảng 7: CSLR (Gloss WER)</button>
+          <button type="button" class="tab-btn" data-tab="t8" role="tab" aria-selected="false">Bảng 8: Triệt tiêu &amp; Đa góc nhìn</button>
+          <button type="button" class="tab-btn" data-tab="t9" role="tab" aria-selected="false">Bảng 9: Đánh giá 6-Fold</button>
+          <button type="button" class="tab-btn" data-tab="t10" role="tab" aria-selected="false">Bảng 10: Unseen-Sentence (220/30/50)</button>
         </div>
 
         <div class="table-card" id="benchmark-panel"></div>

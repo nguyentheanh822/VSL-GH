@@ -226,14 +226,16 @@ def main():
         max_gloss_len=cfg["data"]["max_gloss_len"],
         max_trans_len=cfg["data"]["max_trans_len"],
         augment=True,
-        aug_flip_prob=aug.get("flip_prob", 0.5),
-        aug_speed=tuple(aug.get("speed_factor", [0.8, 1.2])),
-        aug_noise_std=aug.get("noise_std", 0.01),
-        aug_rotation_deg=aug.get("rotation_deg", 15.0),
+        aug_flip_prob=aug.get("flip_prob", 0.0),
+        aug_speed=tuple(aug.get("speed_factor", [0.6, 1.4])),
+        aug_noise_std=aug.get("noise_std", 0.02),
+        aug_rotation_deg=aug.get("rotation_deg", 20.0),
+        aug_scale=tuple(aug.get("scale_factor", [0.85, 1.15])),
         use_face=cfg["data"].get("use_face", True),
         use_velocity=cfg["data"].get("use_velocity", True),
         view_mode=cfg["data"].get("view_mode", "F"),
         dataset_json=cfg["data"].get("dataset_json", "data/dataset.json"),
+        keypoints_dir=cfg["data"].get("keypoints_dir", "data/keypoints"),
         align_frame_gloss_speed=args.fix_gloss_align,
     )
     val_ds = VSLDataset(
@@ -247,20 +249,24 @@ def main():
         use_velocity=cfg["data"].get("use_velocity", True),
         view_mode=cfg["data"].get("view_mode", "F"),
         dataset_json=cfg["data"].get("dataset_json", "data/dataset.json"),
+        keypoints_dir=cfg["data"].get("keypoints_dir", "data/keypoints"),
         align_frame_gloss_speed=args.fix_gloss_align,
     )
 
+    nw = cfg["training"]["num_workers"]
     train_loader = DataLoader(
         train_ds, batch_size=cfg["training"]["batch_size"],
         shuffle=True, collate_fn=collate_fn,
-        num_workers=cfg["training"]["num_workers"],
+        num_workers=nw,
         pin_memory=True,
+        persistent_workers=(nw > 0),
     )
     val_loader = DataLoader(
         val_ds, batch_size=cfg["training"]["batch_size"],
         shuffle=False, collate_fn=collate_fn,
-        num_workers=cfg["training"]["num_workers"],
+        num_workers=nw,
         pin_memory=True,
+        persistent_workers=(nw > 0),
     )
     print(f"Train batches: {len(train_loader)} | Val batches: {len(val_loader)}")
 

@@ -90,6 +90,7 @@ def main():
         use_velocity=cfg["data"].get("use_velocity", True),
         view_mode=cfg["data"].get("view_mode", "F"),
         dataset_json=cfg["data"].get("dataset_json", "data/dataset.json"),
+        keypoints_dir=cfg["data"].get("keypoints_dir", "data/keypoints"),
     )
     # Giam batch size khi beam search de tranh OOM
     eval_batch = cfg["training"]["batch_size"]

@@ -30,7 +30,7 @@
   {
     "sentence_id": "SENT003",
     "index": 3,
-    "vietnamese": "Tôi khám phòng nào?",
+    "vietnamese": "Tôi khám ở phòng nào?",
     "hcmc_sign": "Tôi + khám + phòng + nào?",
     "gloss_sequence": "TÔI / KHÁM / PHÒNG / NÀO",
     "phase_id": 1,
@@ -38,7 +38,7 @@
     "phase_vi": "Đăng ký khám",
     "sentence_type": "Interrogative",
     "nmm_note": "",
-    "word_count": 4,
+    "word_count": 5,
     "gloss_count": 4
   },
   {
@@ -2047,7 +2047,7 @@
     "sentence_id": "SENT147",
     "index": 147,
     "vietnamese": "Tôi bị đau răng.",
-    "hcmc_sign": "Tôi + răng + đa (mặt nhăn)",
+    "hcmc_sign": "Tôi + răng + đau (mặt nhăn)",
     "gloss_sequence": "TÔI / RĂNG / ĐAU",
     "phase_id": 3,
     "phase_en": "Clinical Examination",
@@ -3195,8 +3195,8 @@
     "sentence_id": "SENT229",
     "index": 229,
     "vietnamese": "Răng tôi bị ê buốt.",
-    "hcmc_sign": "Tôi + răng + đau (mặt buồn)",
-    "gloss_sequence": "TÔI / RĂNG / ĐAU",
+    "hcmc_sign": "Tôi + răng + ê buốt (mặt buồn)",
+    "gloss_sequence": "TÔI / RĂNG / Ê-BUỐT",
     "phase_id": 3,
     "phase_en": "Clinical Examination",
     "phase_vi": "Khám lâm sàng",

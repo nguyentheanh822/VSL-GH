@@ -152,7 +152,7 @@
       (sample.raw_elan ? sample.raw_elan.trim() : "(Không có nội dung ELAN)") +
       "\n\n--- Keypoint tensor info ---\n" +
       "Front .npy: (" + sample.num_frames + ", 411) float32  [25 Pose + 70 Face + 42 Hands] × (x, y, z)\n" +
-      "Model input: (" + sample.num_frames + ", 822) float32  [411 Position + 411 Velocity]";
+      "Model input: (" + sample.num_frames + ", 822) float32  [411 Position + 411 Temporal Diff]";
 
     // Videos
     const vf = document.getElementById("video-front");
@@ -692,82 +692,120 @@
     tbody.appendChild(frag);
   }
 
-  // ---------------- BENCHMARK TABLES (TABLES 6, 7, 8, 10) ----------------
+  // ---------------- BENCHMARK TABLES (TABLES 6, 7, 8, 9, 10) ----------------
   const BENCHMARKS = {
     t6: {
-      title: "Table 6 — Architecture Benchmark trên VSL-GH (Val S05 chọn mô hình + Test độc lập S06, 5 seeds 42–46)",
-      headers: ["Mô hình Encoder", "Params (M)", "FPS", "Val (S05) BLEU-4 ↑", "Test BLEU-4 ↑", "Test WER (%) ↓", "Test chrF ↑", "Test ROUGE-L ↑"],
+      title: "Table 6 — SLT Architecture Benchmark & 300-Class Sentence Classifiers (Val S05 + Independent Test S06, greedy beam=1, 5 seeds 42–46)",
+      headers: ["Mô hình", "Params (M)", "Latency (ms)", "Val (S05) BLEU-4 ↑", "Test BLEU-4 ↑", "Test WER (%) ↓", "Test chrF ↑", "Test ROUGE-L ↑"],
       rows: [
-        { cells: ["ST-GCN + Transformer (Yan et al., 2018)", "21.5", "110", "77.25 ± 1.20", "78.17 ± 1.93", "21.14 ± 2.09", "80.14 ± 1.57", "84.72 ± 1.38"], bleu: 78.17 },
-        { cells: ["Transformer (Vaswani et al., 2017)", "45.2", "85", "83.54 ± 1.72", "81.09 ± 1.60", "19.06 ± 1.76", "83.10 ± 1.79", "86.23 ± 1.33"], bleu: 81.09 },
-        { cells: ["TCN (Bai et al., 2018) — Reference (nhẹ & nhanh nhất)", "12.3", "150", "82.48 ± 1.01", "84.23 ± 1.65", "15.71 ± 1.58", "86.00 ± 1.60", "88.74 ± 1.22"], bleu: 84.23, hi: true },
-        { cells: ["Mamba (Gu & Dao, 2023)", "18.4", "135", "84.58 ± 0.84", "84.57 ± 1.74", "14.88 ± 1.38", "86.34 ± 1.80", "89.08 ± 1.28"], bleu: 84.57 },
-        { cells: ["Conformer (Gulati et al., 2020)", "38.6", "95", "85.63 ± 0.90", "84.96 ± 2.04", "15.17 ± 1.82", "86.21 ± 1.85", "88.64 ± 1.37"], bleu: 84.96, hi: true },
+        { cells: ["ST-GCN + Transformer (Yan et al., 2018)", "45.5", "43.6", "85.35 ± 1.86", "80.65 ± 2.03", "19.26 ± 1.93", "83.19 ± 1.55", "84.03 ± 1.52"], bleu: 80.65 },
+        { cells: ["Transformer (Vaswani et al., 2017)", "45.2", "39.2", "85.75 ± 1.56", "84.86 ± 2.00", "15.10 ± 1.99", "86.45 ± 1.88", "86.89 ± 1.60"], bleu: 84.86 },
+        { cells: ["Mamba (Gu & Dao, 2024, pure-PyTorch)", "36.3", "129.1", "86.93 ± 1.83", "86.29 ± 1.00", "13.16 ± 0.91", "87.93 ± 0.94", "88.77 ± 0.79"], bleu: 86.29 },
+        { cells: ["Conformer (Gulati et al., 2020)", "62.9", "49.1", "88.29 ± 1.20", "86.27 ± 1.69", "13.77 ± 1.49", "87.91 ± 1.93", "88.38 ± 1.49"], bleu: 86.27 },
+        { cells: ["TCN (Non-Causal Pre-LN — Reference)", "36.0", "45.9", "90.09 ± 1.22", "91.11 ± 0.96", "8.46 ± 1.16", "91.95 ± 0.99", "92.45 ± 1.04"], bleu: 91.11, hi: true },
+        { cells: ["TCN 300-Class Classifier (CE only, encoder only)", "10.5", "3.7", "89.76 ± 0.49", "88.93 ± 0.65", "11.38 ± 0.82", "89.82 ± 0.61", "90.11 ± 0.53"], bleu: 88.93 },
+        { cells: ["TCN 300-Class Classifier (CE + Frame CE, encoder only)", "10.5", "3.7", "91.39 ± 1.07", "89.59 ± 0.49", "10.84 ± 0.74", "90.80 ± 0.21", "90.81 ± 0.42"], bleu: 89.59 },
       ],
-      note: "Nhóm top-3 Conformer (84.96), Mamba (84.57) và TCN (84.23) chỉ chênh nhau 0.73 BLEU-4 (tương đương về thống kê trong độ lệch chuẩn ±1.7). Trong nhóm này, TCN nhẹ nhất (12.3M params) và nhanh nhất (150 FPS) nên được chốt trên S05 làm reference encoder cho các thí nghiệm tiếp theo.",
+      note: "Dưới protocol thống nhất (greedy beam=1, 5 seeds, ROUGE-L tính theo LCS trên âm tiết tiếng Việt Unicode giữ nguyên dấu), TCN đạt kết quả dịch tốt nhất trên cả Val S05 (90.09) và Test S06 (91.11, WER 8.46%, Exact Match 88.47%), nhẹ nhất trong nhóm SLT (36.0M gồm 25.7M decoder chung). Khi so sánh đối chứng cùng encoder TCN (10.5M, độ trễ 3.7 ms/câu), bộ phân loại đóng 300 lớp đạt 88.93 / 89.59 BLEU-4 (Exact Match 85.33% / 86.60%), vẫn thấp hơn seq2seq TCN trên S06 (+1.52 BLEU-4, p = 0.0085).",
     },
     t7: {
-      title: "Table 7 — Nghiên cứu Triệt tiêu (Ablation Studies) trên TCN Reference Encoder (5 seeds)",
-      headers: ["Nhóm thí nghiệm", "Cấu hình", "BLEU-4 ↑", "WER (%) ↓", "chrF ↑", "ROUGE-L ↑"],
+      title: "Table 7 — Continuous Sign Language Recognition (CSLR: Sign → Gloss WER, Greedy CTC, 5 Seeds)",
+      headers: ["CSLR Encoder (Objective)", "Params (M)", "Val (S05) Sent. GWER (%) ↓", "Test (S06) Sent. GWER (%) ↓", "Test Corpus GWER (%) ↓", "Test Exact Gloss (%) ↑"],
       rows: [
-        { cells: ["(a) Giám sát Gloss", "CTC Only (ctc=0.5, fce=0.0)", "62.80 ± 3.93", "35.70 ± 4.09", "65.83 ± 3.47", "73.06 ± 3.01"], bleu: 62.80 },
-        { cells: ["(a) Giám sát Gloss", "CTC + Supervised (0.3 / 0.3)", "81.77 ± 2.83", "18.09 ± 2.75", "83.48 ± 2.03", "86.68 ± 1.84"], bleu: 81.77 },
-        { cells: ["(a) Giám sát Gloss", "Gloss-Free (0.0 / 0.0)", "81.99 ± 1.68", "18.00 ± 1.85", "83.62 ± 1.44", "86.63 ± 1.19"], bleu: 81.99 },
-        { cells: ["(a) Giám sát Gloss", "Supervised Frame CE (0.0 / 0.3)", "84.23 ± 1.65", "15.71 ± 1.58", "86.00 ± 1.60", "88.74 ± 1.22"], bleu: 84.23, hi: true },
-        { cells: ["(b) Đặc trưng & Góc quay", "w/o Face (chỉ Pose & Hands)", "81.26 ± 0.77", "18.72 ± 1.02", "83.27 ± 0.79", "86.52 ± 0.76"], bleu: 81.26 },
-        { cells: ["(b) Đặc trưng & Góc quay", "Multi-view (Front + Side)", "83.33 ± 1.86", "16.10 ± 1.87", "85.44 ± 1.66", "88.52 ± 1.20"], bleu: 83.33 },
-        { cells: ["(b) Đặc trưng & Góc quay", "w/o Velocity (bỏ vận tốc Δt)", "83.73 ± 0.78", "16.06 ± 1.08", "85.27 ± 0.83", "88.13 ± 0.70"], bleu: 83.73 },
-        { cells: ["(b) Đặc trưng & Góc quay", "Baseline: Front + Face + Vel.", "84.23 ± 1.65", "15.71 ± 1.58", "86.00 ± 1.60", "88.74 ± 1.22"], bleu: 84.23, hi: true },
+        { cells: ["Transformer (CTC)", "19.5", "23.31 ± 2.98", "23.21 ± 2.34", "23.06 ± 2.40", "48.13 ± 10.14"], bleu: 48.13 },
+        { cells: ["TCN (CTC)", "10.3", "20.72 ± 1.97", "21.75 ± 2.36", "20.98 ± 2.19", "53.33 ± 2.84"], bleu: 53.33 },
+        { cells: ["TCN (CTC + Frame CE, shared head)", "10.3", "24.88 ± 1.67", "21.65 ± 2.00", "21.40 ± 1.64", "48.67 ± 6.17"], bleu: 48.67 },
+        { cells: ["ST-GCN + Transformer (CTC)", "19.8", "14.66 ± 1.98", "17.88 ± 2.20", "17.02 ± 2.22", "66.73 ± 4.23"], bleu: 66.73 },
+        { cells: ["Conformer (CTC)", "37.2", "12.94 ± 1.46", "13.72 ± 1.08", "12.77 ± 1.09", "75.00 ± 2.17"], bleu: 75.00, hi: true },
       ],
-      note: "Supervised Frame CE vượt rõ Gloss-Free (+2.24 BLEU-4) và CTC Only (+21.43 BLEU-4). Bỏ đặc trưng khuôn mặt (70 điểm NMM) làm giảm sâu nhất (−2.97 BLEU-4), khẳng định vai trò ngữ pháp & ngữ nghĩa của biểu cảm phi thủ công.",
+      note: "Trong bài toán CSLR giải mã chuỗi gloss độc lập trên tập đóng (greedy CTC, không dùng mô hình ngôn ngữ), Conformer (37.2M) dẫn đầu rõ rệt với 13.72% Sentence GWER / 12.77% Corpus GWER và 75.00% Exact Gloss Match trên S06, vượt ST-GCN+Transformer (17.88%) và TCN (21.75%).",
     },
     t8: {
-      title: "Table 8 — Kiểm chứng chéo Leave-One-Subject-Out (LOSO 6-Fold, TCN Supervised, 5 seeds/fold)",
-      headers: ["Signer Test (Hold-out)", "Tập Train", "BLEU-4 ↑", "WER (%) ↓", "chrF ↑", "ROUGE-L ↑"],
+      title: "Table 8 — Nghiên cứu Triệt tiêu (Ablation Studies) trên TCN Reference Encoder (greedy beam=1, 5 seeds)",
+      headers: ["Nhóm thí nghiệm", "Cấu hình", "Params (M)", "Val (S05) BLEU-4 ↑", "Test BLEU-4 ↑", "Test WER (%) ↓", "Test ROUGE-L ↑"],
       rows: [
-        { cells: ["S01", "6,600 video", "87.61 ± 0.81", "11.99 ± 0.70", "88.63 ± 0.82", "90.98 ± 0.59"], bleu: 87.61 },
-        { cells: ["S02", "6,600 video", "90.21 ± 0.94", "9.11 ± 0.74", "91.03 ± 0.92", "93.02 ± 0.64"], bleu: 90.21 },
-        { cells: ["S03 (Tay trái)", "6,600 video", "80.66 ± 0.64", "19.05 ± 0.87", "82.42 ± 0.60", "86.24 ± 0.68"], bleu: 80.66 },
-        { cells: ["S04", "6,600 video", "72.71 ± 1.50", "26.93 ± 1.41", "74.67 ± 1.44", "79.85 ± 1.11"], bleu: 72.71 },
-        { cells: ["S05", "7,800 video", "82.70 ± 1.45", "16.98 ± 1.51", "83.98 ± 1.43", "87.19 ± 0.96"], bleu: 82.70 },
-        { cells: ["S06", "7,800 video", "86.54 ± 0.82", "13.82 ± 1.02", "87.59 ± 0.74", "89.54 ± 0.91"], bleu: 86.54 },
-        { cells: ["Trung bình 6 Fold (Avg.)", "—", "83.41 ± 5.72", "16.31 ± 5.74", "84.72 ± 5.33", "87.80 ± 4.21"], bleu: 83.41, hi: true },
+        { cells: ["(a) 2×2 Giám sát Gloss", "Gloss-Free (ctc=0.0, fce=0.0)", "36.0", "87.01 ± 1.28", "87.72 ± 1.11", "11.98 ± 1.15", "89.44 ± 0.89"], bleu: 87.72 },
+        { cells: ["(a) 2×2 Giám sát Gloss", "CTC Only (0.3 / 0.0)", "36.0", "88.64 ± 0.64", "88.99 ± 0.99", "11.06 ± 1.20", "90.37 ± 1.11"], bleu: 88.99 },
+        { cells: ["(a) 2×2 Giám sát Gloss", "Supervised Frame CE (0.0 / 0.3, Table 6 ref.)", "36.0", "90.09 ± 1.22", "91.11 ± 0.96", "8.46 ± 1.16", "92.45 ± 1.04"], bleu: 91.11 },
+        { cells: ["(a) 2×2 Giám sát Gloss", "CTC + Supervised Frame CE (0.3 / 0.3)", "36.0", "91.46 ± 1.03", "93.12 ± 1.18", "6.67 ± 1.33", "94.22 ± 1.03"], bleu: 93.12, hi: true },
+        { cells: ["(b) Đặc trưng & Đa góc nhìn", "w/o Face — Pose & Hands (402-dim)", "35.8", "88.96 ± 0.76", "90.85 ± 0.92", "9.15 ± 0.98", "91.97 ± 0.51"], bleu: 90.85 },
+        { cells: ["(b) Đặc trưng & Đa góc nhìn", "w/o Temporal Diff. (Δt, 411-dim)", "35.8", "89.50 ± 0.27", "89.73 ± 1.36", "10.25 ± 1.46", "91.06 ± 1.05"], bleu: 89.73 },
+        { cells: ["(b) Đặc trưng & Đa góc nhìn", "Lateral-Only (torso-norm., 822-dim)", "36.0", "76.79 ± 1.23", "80.58 ± 2.63", "18.84 ± 2.70", "83.94 ± 2.28"], bleu: 80.58 },
+        { cells: ["(b) Đặc trưng & Đa góc nhìn", "Early Multi-view (shoulder-norm. lateral, shared proj.)", "36.5", "90.21 ± 0.55", "89.17 ± 0.38", "10.66 ± 0.59", "90.73 ± 0.28"], bleu: 89.17 },
+        { cells: ["(b) Đặc trưng & Đa góc nhìn", "Early Multi-view (torso-norm. lateral, shared proj.)", "36.5", "90.40 ± 0.52", "89.97 ± 1.48", "9.89 ± 1.49", "91.60 ± 0.95"], bleu: 89.97 },
+        { cells: ["(b) Đặc trưng & Đa góc nhìn", "Baseline: Front + Face + Δt (137-joint, 822-dim)", "36.0", "90.09 ± 1.22", "91.11 ± 0.96", "8.46 ± 1.16", "92.45 ± 1.04"], bleu: 91.11 },
+        { cells: ["(b) Đặc trưng & Đa góc nhìn", "Frontal-Only Control (133 upper-body joints, 798-dim)", "36.0", "90.36 ± 1.18", "92.27 ± 1.16", "7.71 ± 0.94", "93.42 ± 0.85"], bleu: 92.27 },
+        { cells: ["(b) Đặc trưng & Đa góc nhìn", "Early Multi-view (aligned 133-joint, sep. proj., 1,596-dim)", "37.2", "91.23 ± 1.04", "92.30 ± 0.84", "7.47 ± 0.69", "93.42 ± 0.46"], bleu: 92.30, hi: true },
+        { cells: ["(b) Đối chứng Ensemble", "Late-Fusion: Front + Lateral (α=0.75, 2 models)", "72.0", "90.85 ± 1.13", "92.18 ± 0.82", "7.49 ± 0.91", "93.46 ± 0.86"], bleu: 92.18 },
+        { cells: ["(b) Đối chứng Ensemble", "Ensemble Control: Front + Front (α=0.50, 2 seeds)", "72.0", "90.89 ± 1.11", "92.69 ± 0.60", "6.83 ± 0.72", "93.81 ± 0.56"], bleu: 92.69 },
       ],
-      note: "TCN đạt trung bình 83.41 ± 5.72 BLEU-4 (16.31% WER) trên 6 fold; sự chênh lệch giữa các signer (72.71–90.21, kể cả S03 thuận tay trái 80.66) phản ánh tính đa dạng thực tế của bộ dữ liệu.",
+      note: "Bảng 8a: CTC + Supervised Frame CE (0.3/0.3) đạt 93.12 BLEU-4 (WER 6.67%, Exact Match 90.93%); nhánh phân loại gloss theo frame đạt 81.47 ± 0.71% trên S06 (majority class TÔI = 18.45%, <blank> = 15.36%). Bảng 8b: chuẩn hóa chiều cao thân trên cho góc nghiêng 90° kết hợp đồng bộ 133 khớp thân trên và projection riêng nâng Early Multi-view từ 89.17 lên 92.30 BLEU-4 (+3.13, p ≤ 0.0001, Exact Match 90.40%); đối chứng Frontal-Only 133-joint (92.27) cho thấy loại bỏ 4 khớp chân dưới ghế giải thích phần lớn mức tăng Test BLEU-4, trong khi góc nghiêng bổ trợ giảm phương sai (SD 1.16 → 0.84) và tăng Val S05 (+0.86).",
+    },
+    t9: {
+      title: "Table 9 — Six-Fold Signer-Held-Out Evaluation (4 Train / 1 Val / 1 Test rời nhau, greedy beam=1, 5 seeds/fold)",
+      headers: ["Signer Test", "Train / Val / Test (clips)", "BLEU-4 ↑", "WER (%) ↓", "chrF ↑", "ROUGE-L ↑"],
+      rows: [
+        { cells: ["S01", "3,000 / 300 / 900", "91.09 ± 1.20", "8.73 ± 1.07", "92.67 ± 0.57", "92.82 ± 0.54"], bleu: 91.09 },
+        { cells: ["S02", "2,400 / 900 / 900", "93.19 ± 1.13", "5.98 ± 0.94", "93.76 ± 1.04", "94.67 ± 0.92"], bleu: 93.19 },
+        { cells: ["S03 (Tay trái)", "2,400 / 900 / 900", "82.84 ± 1.60", "17.09 ± 1.66", "84.74 ± 1.01", "85.90 ± 0.95"], bleu: 82.84 },
+        { cells: ["S04", "2,400 / 900 / 900", "85.19 ± 2.24", "14.20 ± 2.41", "86.63 ± 2.04", "87.97 ± 1.79"], bleu: 85.19 },
+        { cells: ["S05*", "3,000 / 900 / 300", "87.17 ± 1.90", "11.56 ± 1.78", "88.36 ± 1.80", "89.71 ± 1.74"], bleu: 87.17 },
+        { cells: ["S06 (Table 6)", "3,600 / 300 / 300", "91.11 ± 0.96", "8.46 ± 1.16", "91.95 ± 0.99", "92.45 ± 1.04"], bleu: 91.11 },
+        { cells: ["6-Fold Macro Avg.", "—", "88.43 ± 4.01", "11.01 ± 4.11", "89.69 ± 3.64", "90.59 ± 3.31"], bleu: 88.43, hi: true },
+      ],
+      note: "Đánh giá 6 fold tách biệt hoàn toàn người ký hiệu đạt trung bình 88.43 ± 4.01 BLEU-4 (11.01% WER, 90.59 ROUGE-L; loại trừ Fold S05*: 88.68 ± 4.43 BLEU-4). Đánh giá cân bằng 300 clip/người ký cho kết quả nhất quán (87.94 trên R01; 88.42 trung bình các lượt). S03 thuận tay trái đạt 82.84 BLEU-4 khi không dùng lật ngang.",
     },
     t10: {
-      title: "Table 10 — Kiểm chứng Mở rộng Dữ liệu Tổng hợp 5× (Synthetic Data Scaling + Fine-tuning, S06 Test, beam=4, 5 seeds)",
-      headers: ["Chiến lược huấn luyện", "Quy mô tập Train", "BLEU-4 ↑", "WER (%) ↓", "chrF ↑", "ROUGE-L ↑"],
-      rows: [
-        { cells: ["Baseline (VSL-GH gốc)", "3,600 clip (1×)", "84.23 ± 1.65", "15.71 ± 1.58", "86.00 ± 1.60", "88.74 ± 1.22"], bleu: 84.23 },
-        { cells: ["Synthetic 5× Pre-train + Fine-tune", "18,000 clip (5× trên S01–S04)", "84.98 ± 1.90", "15.19 ± 1.88", "86.32 ± 1.69", "88.61 ± 1.50"], bleu: 84.98, hi: true },
+      title: "Table 10 — Strict Unseen-Sentence, Unseen-Signer Split (220 Train S01–S04 / 30 Val S05 / 50 Test S06, 0 OOV Gloss, 5 Seeds)",
+      subtables: [
+        {
+          subtitle: "(a) CSLR — Sign → Gloss WER (Greedy CTC)",
+          headers: ["Mô hình", "Phân tập câu", "Val Sent. GWER (%) ↓", "Test Sent. GWER (%) ↓", "Test Corpus GWER (%) ↓", "Test Exact Gloss (%) ↑", "Params (M)"],
+          rows: [
+            { cells: ["Conformer (CTC)", "Closed (300 shared)", "12.94 ± 1.46", "13.72 ± 1.08", "12.77 ± 1.09", "75.00 ± 2.17", "37.2"] },
+            { cells: ["Conformer (CTC)", "Unseen (220/30/50)", "64.43 ± 2.95", "71.17 ± 2.99", "71.08 ± 2.73", "1.20 ± 1.10", "37.2"] },
+            { cells: ["TCN (CTC only)", "Closed (300 shared)", "20.72 ± 1.97", "21.75 ± 2.36", "20.98 ± 2.19", "53.33 ± 2.84", "10.3"] },
+            { cells: ["TCN (CTC only)", "Unseen (220/30/50)", "61.52 ± 1.78", "63.55 ± 1.16", "63.69 ± 0.76", "2.80 ± 1.10", "10.3"] },
+            { cells: ["TCN (CTC + Frame CE)", "Closed (300 shared)", "24.88 ± 1.67", "21.65 ± 2.00", "21.40 ± 1.64", "48.67 ± 6.17", "10.3"] },
+            { cells: ["TCN (CTC + Frame CE)", "Unseen (220/30/50)", "56.89 ± 1.57", "57.70 ± 1.67", "57.13 ± 1.24", "2.40 ± 2.61", "10.3"], hi: true },
+          ],
+        },
+        {
+          subtitle: "(b) SLT — Sign → Vietnamese Text: End-to-End vs. Two-Stage VietAI/vit5-base (226M, Greedy)",
+          headers: ["Mô hình", "Phân tập câu", "Val BLEU-4 ↑", "Test BLEU-4 ↑", "Test WER (%) ↓", "Test chrF ↑", "Test ROUGE-L ↑", "Test Exact (%) ↑"],
+          rows: [
+            { cells: ["TCN (CTC + Frame CE, E2E)", "Closed (300 shared)", "91.46 ± 1.03", "93.12 ± 1.18", "6.67 ± 1.33", "93.74 ± 1.09", "94.22 ± 1.03", "90.93 ± 1.69"], bleu: 93.12 },
+            { cells: ["TCN (CTC + Frame CE, E2E)", "Unseen (220/30/50)", "8.50 ± 1.46", "13.71 ± 0.74", "72.07 ± 3.74", "28.08 ± 2.08", "38.28 ± 2.55", "0.00 ± 0.00"], bleu: 13.71 },
+            { cells: ["Conformer (CTC) → ViT5", "Unseen (220/30/50)", "—", "7.29 ± 4.59", "79.81 ± 6.75", "20.70 ± 5.31", "29.64 ± 5.61", "0.00 ± 0.00"], bleu: 7.29 },
+            { cells: ["TCN (CTC only) → ViT5", "Unseen (220/30/50)", "—", "10.01 ± 2.42", "75.60 ± 2.55", "24.51 ± 2.91", "35.16 ± 2.52", "0.00 ± 0.00"], bleu: 10.01 },
+            { cells: ["TCN (CTC + Frame CE) → ViT5", "Unseen (220/30/50)", "—", "13.94 ± 3.40", "71.40 ± 7.66", "26.72 ± 2.07", "38.11 ± 3.22", "0.40 ± 0.89"], bleu: 13.94, hi: true },
+            { cells: ["ViT5 (Oracle Gloss → Text, upper bound)", "Unseen (220/30/50)", "41.41 ± 2.28", "33.56 ± 1.77", "49.87 ± 1.90", "50.86 ± 1.98", "61.79 ± 1.70", "7.20 ± 3.03"], bleu: 33.56 },
+          ],
+        },
       ],
-      note: "Nhân bản tăng cường 5× offline chỉ trên tập train (S01–S04), giữ nguyên tập test thật S06 giúp cải thiện BLEU-4 (+0.75), WER (−0.52%) và chrF (+0.32).",
+      note: "Trên bài toán câu mới + người ký mới (220/30/50, 0% OOV gloss): kiến trúc TCN gọn giảm GWER −7.62% so với Conformer (71.17% → 63.55%, p ≤ 0.0001), và biên thời gian ELAN Frame-CE giảm tiếp −5.85% xuống 57.70% (p = 0.0336). Ở SLT, pipeline 2 giai đoạn với VietAI/vit5-base giảm tỷ lệ sao chép nguyên văn câu Train từ 97.2% (E2E) xuống 42.0% và nâng BLEU-4 thêm +3.93 khi có ELAN Frame-CE (10.01 → 13.94, p = 0.0206); khoảng cách +19.62 BLEU-4 tới cận trên Oracle Gloss → ViT5 (33.56) cho thấy nhận dạng gloss thị giác vẫn là nút thắt chính.",
     },
   };
 
-  function renderBenchmarkTab(key) {
-    const spec = BENCHMARKS[key];
-    const panel = document.getElementById("benchmark-panel");
-    panel.replaceChildren();
-    panel.appendChild(el("h3", "", spec.title));
-
+  function buildBenchmarkTable(headers, rows) {
     const wrap = el("div", "table-scroll");
     const tbl = document.createElement("table");
     const thead = document.createElement("thead");
     const htr = document.createElement("tr");
-    for (const h of spec.headers) htr.appendChild(el("th", "", h));
+    for (const h of headers) htr.appendChild(el("th", "", h));
     thead.appendChild(htr);
     tbl.appendChild(thead);
 
     const tbody = document.createElement("tbody");
-    const bleuColIdx = spec.headers.findIndex((h) => h.startsWith("BLEU-4") || h.startsWith("Test BLEU-4"));
-    for (const r of spec.rows) {
+    const barColIdx = headers.findIndex(
+      (h) => h.startsWith("BLEU-4") || h.startsWith("Test BLEU-4") || h.startsWith("Test Exact Gloss")
+    );
+    for (const r of rows) {
       const tr = document.createElement("tr");
       if (r.hi) tr.className = "row-highlight";
       r.cells.forEach((cellVal, idx) => {
         const td = document.createElement("td");
-        if (idx === bleuColIdx && typeof r.bleu === "number") {
+        if (idx === barColIdx && typeof r.bleu === "number") {
           const mw = el("div", "metric-bar-wrap");
           const bg = el("div", "metric-bar-bg");
           const fill = el("div", "metric-bar-fill");
@@ -785,7 +823,27 @@
     }
     tbl.appendChild(tbody);
     wrap.appendChild(tbl);
-    panel.appendChild(wrap);
+    return wrap;
+  }
+
+  function renderBenchmarkTab(key) {
+    const spec = BENCHMARKS[key];
+    if (!spec) return;
+    const panel = document.getElementById("benchmark-panel");
+    panel.replaceChildren();
+    panel.appendChild(el("h3", "", spec.title));
+
+    if (Array.isArray(spec.subtables)) {
+      spec.subtables.forEach((st, idx) => {
+        const subH = el("h4", "", st.subtitle);
+        subH.style.marginTop = idx === 0 ? "8px" : "18px";
+        subH.style.marginBottom = "8px";
+        panel.appendChild(subH);
+        panel.appendChild(buildBenchmarkTable(st.headers, st.rows));
+      });
+    } else {
+      panel.appendChild(buildBenchmarkTable(spec.headers, spec.rows));
+    }
 
     const noteP = el("p", "split-desc", spec.note);
     noteP.style.marginTop = "12px";
