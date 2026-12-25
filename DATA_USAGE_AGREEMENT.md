@@ -2,7 +2,7 @@
 
 **Dataset:** VSL-GH (*Vietnamese Sign Language Dataset for General Health Examination*, Ho Chi Minh City variant)  
 **Contents:** 8,400 dual-view RGB studio videos (4,200 frontal + 4,200 lateral 90°), image-normalised 2.5D MediaPipe Holistic keypoints (137 landmarks), ELAN (`.eaf`) and JSON temporal gloss annotations, Vietnamese sentence translations, and official signer-independent splits.  
-**Data Controller & Author:** Thế Anh Nguyễn (The Saigon International University, Ho Chi Minh City, Vietnam; `theannheleven2o3@gmail.com`)  
+**Data Controller & Author:** Thế Anh Nguyễn (The Saigon International University, Ho Chi Minh City, Vietnam; `theanheleven2o3@gmail.com`)  
 **Community Partner:** Centre for Research and Education of the Deaf and Hard of Hearing (CED), Ho Chi Minh City, Vietnam.
 
 ---

@@ -7,7 +7,7 @@ Official source code and reproducible benchmark suite for the paper:
 > **VSL-GH: A Sentence-Level Vietnamese Sign Language Dataset for General Health Examination**  
 > **Thế Anh Nguyễn**  
 > The Saigon International University (SIU), Ho Chi Minh City, Vietnam  
-> Contact: `theannheleven2o3@gmail.com`
+> Contact: `theanheleven2o3@gmail.com`
 
 ---
 
