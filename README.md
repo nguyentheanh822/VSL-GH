@@ -1,6 +1,7 @@
 # VSL-GH: A Sentence-Level Vietnamese Sign Language Dataset for General Health Examination
 
-**Interactive Dataset Showcase (Project Page):** https://nguyentheanh822.github.io/VSL-GH/
+**Interactive Dataset Showcase (Project Page):** https://nguyentheanh822.github.io/VSL-GH/  
+**Dataset Repository (Hugging Face — Gated, 23.9 GB):** https://huggingface.co/datasets/nguyentheanh822/VSL-GH
 
 Official source code and reproducible benchmark suite for the paper:
 
@@ -57,9 +58,11 @@ Official source code and reproducible benchmark suite for the paper:
 
 ## Dataset Accessibility
 
-The VSL-GH dataset adopts a tiered release model upon publication: code is openly released under the MIT License; text metadata, ELAN/JSON annotations, and official split files (including `unseen_sentence_split.json`) will be released openly under **CC BY-NC-SA 4.0**; and face-visible dual-view RGB videos and extracted 2.5D keypoints will be distributed via a controlled-access academic repository under a signed Data Usage Agreement.
+The VSL-GH dataset adopts a tiered non-commercial release model:
+- **Code & Interactive Showcase:** Publicly released under the MIT License at [github.com/nguyentheanh822/VSL-GH](https://github.com/nguyentheanh822/VSL-GH) and [nguyentheanh822.github.io/VSL-GH](https://nguyentheanh822.github.io/VSL-GH/).
+- **Full Dataset Bundle (`23.9 GB`, with `SHA256SUMS.txt`):** Hosted on Hugging Face under manual-review gated access at **[huggingface.co/datasets/nguyentheanh822/VSL-GH](https://huggingface.co/datasets/nguyentheanh822/VSL-GH)**. Text metadata, ELAN/JSON annotations, and official split files (including `unseen_sentence_split.json`) are licensed under **CC BY-NC-SA 4.0**, while face-visible dual-view RGB videos and extracted 2.5D keypoints require manual approval strictly for non-commercial academic research under the signed [Data Usage Agreement](DATA_USAGE_AGREEMENT.md).
 
-Once downloaded, extract the keypoints and annotations into `data/` following the directory structure documented in [data/README.md](data/README.md).
+Once approved and downloaded, extract the keypoints and annotations into `data/` following the directory structure documented in [data/README.md](data/README.md).
 
 ---
 

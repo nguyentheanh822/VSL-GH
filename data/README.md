@@ -4,7 +4,7 @@ Because the extracted keypoint arrays (8,400 `.npy` files, ~1.2 GB) and raw vide
 
 ## Expected Directory Layout
 
-Download the VSL-GH dataset archive (see link in the root [README.md](../README.md)) and extract it so that this directory has the following structure:
+Download the VSL-GH dataset archives from the gated Hugging Face repository (`https://huggingface.co/datasets/nguyentheanh822/VSL-GH`, see also root [README.md](../README.md)) and extract them so that this directory has the following structure:
 
 ```text
 data/
@@ -22,4 +22,4 @@ data/
 └── annotations/                # Download externally: 4,200 ELAN-exported temporal gloss annotation .txt files
 ```
 
-Each `.npy` file in `data/keypoints/` has shape `(T, 137, 3)` corresponding to 25 body pose, 70 facial, and 42 hand 3D landmarks extracted with MediaPipe Holistic at 30 FPS.
+Each `.npy` file in `data/keypoints/` has shape `(T, 137, 3)` corresponding to 25 body pose, 70 facial, and 42 hand 2.5D landmarks extracted with MediaPipe Holistic at 30 FPS.
