@@ -6,7 +6,7 @@
   2. --mode frontal_133_only (~25 min on GPU 2):
        Frontal-Only TCN using the exact same 133 upper-body/hip landmarks (21 pose [0-8,11-20,23-24]
        + 70 face + 42 hands = 798-dim, 35.99M) with Supervised Frame CE (fce=0.3), seeds 42..46.
-       Separates dropping seated lower-leg joints (25-28) from adding the 90-deg lateral view in
+       Separates dropping seated lower-leg joints (25-28) from adding the lateral view in
        Aligned 133-Joint Early Multi-View (Review Round 3 A1.3).
 """
 import argparse

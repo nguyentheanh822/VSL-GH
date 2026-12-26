@@ -5,7 +5,7 @@ Runs 4 clean, high-impact experiments (55 total runs across seeds 42..46, greedy
                   both CE-only (fce=0.0) and CE+FrameCE (fce=0.3).
   - B2 (25 runs): CSLR Sign->Gloss WER benchmark across 4 encoder families (ST-GCN+Transformer,
                   Transformer, Conformer, TCN with CTC-only, plus TCN with CTC+FrameCE).
-  - B3 (10 runs): Fixed lateral torso-height normalization (eliminating 90-deg shoulder-width collapse)
+  - B3 (10 runs): Fixed lateral torso-height normalization (eliminating lateral shoulder-width collapse)
                   evaluating Lateral-Only (822-dim) and Fixed Multi-view Front+Side (1,644-dim),
                   plus B3c zero-training Late-Fusion ensemble (Frontal TCN + Lateral TCN).
   - B4 (10 runs): Strict Unseen-Sentence + Unseen-Signer split (220 train / 30 val / 50 test sentences,
@@ -191,7 +191,7 @@ class PackageBDataset(VSLDataset):
     def _normalize_skeleton(self, kp: np.ndarray, view: str = "F") -> np.ndarray:
         if view != "S" or not self.torso_norm_side:
             return super()._normalize_skeleton(kp, view=view)
-        # Fixed 90-degree lateral normalization:
+        # Fixed lateral torso-height normalization:
         # Translate (x, y) by anatomical shoulder midpoint (11, 12),
         # Scale (x, y, z) by anatomical torso height ||mid_hip(23,24) - mid_shoulder(11,12)||.
         kp = kp.copy().astype(np.float32)

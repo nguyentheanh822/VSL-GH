@@ -267,7 +267,7 @@ class VSLDataset(Dataset):
         Skeleton-relative normalization centred at the true anatomical shoulder midpoint:
         1. Translate (x, y) by shoulder midpoint (cx, cy) -> origin (0, 0)
         2. Scale (x, y, z) by Euclidean shoulder width (frontal) or anatomical torso
-           height ||mid_hip(23,24) - mid_shoulder(11,12)|| (90-degree lateral when
+           height ||mid_hip(23,24) - mid_shoulder(11,12)|| (lateral view when
            torso_norm_side=True, avoiding profile foreshortening collapse)
         3. Undetected landmarks (x == 0 and y == 0) remain strictly 0.0
         """
